@@ -164,8 +164,22 @@ cover:
   # left/right/both
   position: left
   # When cover is not set, the default cover is displayed (当没有设置cover时，默认的封面显示)
+  # 从站内相册里随机取一张，避免文章头部出现大片白底
   default_cover:
-    # - /img/default_cover.jpg
+    - /img/album/nature/nature-1.jpg
+    - /img/album/nature/nature-2.jpg
+    - /img/album/nature/nature-3.jpg
+    - /img/album/nature/nature-4.jpg
+    - /img/album/nature/nature-5.jpg
+    - /img/album/city/city-1.jpg
+    - /img/album/city/city-2.jpg
+    - /img/album/city/city-4.jpg
+    - /img/album/city/city-6.jpg
+    - /img/album/code/code-1.jpg
+    - /img/album/code/code-2.jpg
+    - /img/album/code/code-3.jpg
+    - /img/album/code/code-5.jpg
+    - /img/album/code/code-6.jpg
 
 # Replace Broken Images (替换无法显示的图片)
 error_img:
