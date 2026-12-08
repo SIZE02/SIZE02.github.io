@@ -674,6 +674,80 @@ const anzhiyu = {
     if (changePaly) document.querySelector("#nav-music meting-js").aplayer.toggle();
     rm && rm.hideRightMenu();
   },
+  // 获取播放器当前歌曲和进度
+  getMusicPlaybackState: function (aplayer) {
+    if (!aplayer || !aplayer.list || !aplayer.audio) return null;
+    const audio = aplayer.list.audios[aplayer.list.index];
+    if (!audio) return null;
+    return {
+      url: audio.url || "",
+      name: audio.name || "",
+      artist: audio.artist || "",
+      time: Number.isFinite(aplayer.audio.currentTime) ? aplayer.audio.currentTime : 0,
+      playing: !aplayer.audio.paused,
+      volume: aplayer.audio.volume,
+    };
+  },
+  // 让另一个播放器接续当前歌曲、进度和播放状态
+  applyMusicPlaybackState: function (aplayer, state) {
+    if (!aplayer || !aplayer.list || !state) return false;
+    const audios = aplayer.list.audios || [];
+    let index = state.url ? audios.findIndex(item => item.url === state.url) : -1;
+    if (index < 0) {
+      index = audios.findIndex(item => item.name === state.name && item.artist === state.artist);
+    }
+    if (index < 0) return false;
+
+    const applyState = () => {
+      const audio = aplayer.audio;
+      const finish = () => {
+        try {
+          audio.currentTime = state.time || 0;
+        } catch (e) {}
+        if (Number.isFinite(state.volume)) aplayer.volume(state.volume, true);
+        if (state.playing) aplayer.play();
+        else aplayer.pause();
+      };
+      // play() 会触发音源加载；只等 loadedmetadata 不够，preload=none 时永远不会加载
+      if (state.playing) aplayer.play();
+      if (audio.readyState >= 1) finish();
+      else audio.addEventListener("loadedmetadata", finish, { once: true });
+    };
+
+    if (aplayer.list.index === index) {
+      applyState();
+    } else {
+      aplayer.list.switch(index);
+      applyState();
+    }
+    return true;
+  },
+  // 离开音乐页：把页面播放器交给左下角全局播放器继续播放
+  handoffMusicToNav: function () {
+    const pageAplayer = document.querySelector("#anMusic-page meting-js")?.aplayer;
+    const state = this.getMusicPlaybackState(pageAplayer);
+    if (!state) return;
+    pageAplayer.pause();
+    const navAplayer = document.querySelector("#nav-music meting-js")?.aplayer;
+    if (navAplayer) {
+      window.anzhiyu_musicHandoff = true;
+      this.applyMusicPlaybackState(navAplayer, state);
+      setTimeout(() => {
+        window.anzhiyu_musicHandoff = false;
+      }, 5000);
+    } else {
+      sessionStorage.setItem("musicHandoffState", JSON.stringify(state));
+    }
+  },
+  // 进入音乐页：把左下角全局播放器交给页面播放器继续播放
+  handoffMusicToPage: function () {
+    const pageAplayer = document.querySelector("#anMusic-page meting-js")?.aplayer;
+    const navAplayer = document.querySelector("#nav-music meting-js")?.aplayer;
+    const state = this.getMusicPlaybackState(navAplayer);
+    if (!pageAplayer || !state) return;
+    navAplayer.pause();
+    this.applyMusicPlaybackState(pageAplayer, state);
+  },
   // 音乐伸缩
   musicTelescopic: function () {
     if (navMusicEl.classList.contains("stretch")) {
@@ -891,10 +965,7 @@ const anzhiyu = {
         navAplayer.pause();
       }
     });
-    const navAplayer = document.querySelector("#nav-music meting-js")?.aplayer;
-    if (navAplayer && !navAplayer.audio.paused) {
-      navAplayer.pause();
-    }
+    anzhiyu.handoffMusicToPage();
 
     metingAplayer.on("loadeddata", function () {
       anzhiyu.changeMusicBg();

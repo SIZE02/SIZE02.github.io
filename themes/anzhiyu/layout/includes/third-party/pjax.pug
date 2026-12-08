@@ -35,7 +35,10 @@ script.
 
     document.getElementById('rightside').classList.remove('rightside-show')
 
-    // 离开音乐页时停止并销毁页面播放器，避免切页后音乐继续播放
+    // 离开音乐页时把当前歌曲和进度交给左下角播放器继续播放
+    if (window.location.pathname.startsWith("/music/")) {
+      anzhiyu.handoffMusicToNav()
+    }
     const anMusicPageMeting = document.querySelector('#anMusic-page meting-js')
     if (anMusicPageMeting && anMusicPageMeting.aplayer) {
       anMusicPageMeting.aplayer.pause()

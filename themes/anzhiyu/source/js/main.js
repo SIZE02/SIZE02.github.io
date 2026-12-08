@@ -1497,6 +1497,17 @@ document.addEventListener("DOMContentLoaded", function () {
         let msgPlay = '<i class="anzhiyufont anzhiyu-icon-play"></i><span>播放音乐</span>';
         let msgPause = '<i class="anzhiyufont anzhiyu-icon-pause"></i><span>暂停音乐</span>';
         const navAplayer = navMusicEl.querySelector("#nav-music meting-js").aplayer;
+        const pendingHandoff = sessionStorage.getItem("musicHandoffState");
+        if (pendingHandoff) {
+          sessionStorage.removeItem("musicHandoffState");
+          try {
+            window.anzhiyu_musicHandoff = true;
+            anzhiyu.applyMusicPlaybackState(navAplayer, JSON.parse(pendingHandoff));
+            setTimeout(() => {
+              window.anzhiyu_musicHandoff = false;
+            }, 5000);
+          } catch (e) {}
+        }
         navAplayer.on("pause", function () {
           navMusicEl.classList.remove("playing");
           document.getElementById("menu-music-toggle").innerHTML = msgPlay;
@@ -1507,7 +1518,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         navAplayer.on("play", function () {
           // 音乐页只允许页面播放器出声，隐藏的全局播放器不允许启动
-          if (window.location.pathname.startsWith("/music/")) {
+          if (!window.anzhiyu_musicHandoff && window.location.pathname.startsWith("/music/")) {
             navAplayer.pause();
             return;
           }
@@ -1517,6 +1528,18 @@ document.addEventListener("DOMContentLoaded", function () {
           anzhiyu_musicPlaying = true;
           // navMusicEl.classList.add("stretch");
         });
+        if (!navMusicEl.dataset.musicDblclickBound) {
+          navMusicEl.dataset.musicDblclickBound = "true";
+          navMusicEl.addEventListener("dblclick", function (event) {
+            if (event.target.closest(".aplayer-list")) return;
+            if (window.location.pathname.startsWith("/music/")) return;
+            if (typeof pjax !== "undefined") {
+              pjax.loadUrl("/music/");
+            } else {
+              window.location.href = "/music/";
+            }
+          });
+        }
       }
     }, 16);
   };
