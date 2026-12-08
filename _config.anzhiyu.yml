@@ -1267,9 +1267,11 @@ inject:
   head:
     # 自定义css
     - <link rel="stylesheet" href="/css/projects.css">
+    - <link rel="stylesheet" href="/css/back-button.css">
 
   bottom:
     # 自定义js
+    - <script defer src="/js/back-button.js"></script>
     # - <script src="/js/xxx"></script>
 
 # CDN
