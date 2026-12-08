@@ -56,4 +56,4 @@ categories: [黑马 Java]
 
 ## 返回
 
-- [蓝桥杯 2027 备赛首页](/2026/11/26/lanqiao-overview/)
+- [蓝桥杯备赛首页](/2026/11/26/lanqiao-overview/)

@@ -1092,7 +1092,7 @@ home_top:
     swiper_js: https://npm.elemecdn.com/anzhiyu-theme-static@1.0.0/swiper/swiper.min.js #swiper js依赖
   banner:
     tips: 专题推荐
-    title: 蓝桥杯 2027 备赛笔记
+    title: 蓝桥杯备赛笔记
     image: /img/album/code/code-2.jpg
     link: /2026/11/26/lanqiao-overview/
 
