@@ -1163,14 +1163,14 @@ nav_music:
   all_playlist: https://music.163.com/#/playlist?id=17899264369
 
 # 路径为 /music 的音乐页面默认加载的歌单 1. nav_music 2. custom
-# custom 会加载 source/json/music.json 里的本地歌单
-music_page_default: custom
+# 使用 nav_music 时，音乐页会直接读取下面的网易云歌单，与网易云保持同步
+music_page_default: nav_music
 
-# 音乐页面首次打开时使用的歌曲（custom 歌单加载前先显示它）
+# 音乐页直接读取的网易云歌单（与左下角播放器使用同一个歌单）
 music_page:
   server: netease
-  type: song
-  id: 3339029789
+  type: playlist
+  id: 17899264369
 
 # 评论匿名邮箱
 visitorMail:
@@ -1352,7 +1352,7 @@ CDN:
     # aplayer_css:
     # aplayer_js:
     # meting_js:
-    # meting_api:
+    meting_api: https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r
     # prismjs_js:
     # prismjs_lineNumber_js:
     # prismjs_autoloader:
