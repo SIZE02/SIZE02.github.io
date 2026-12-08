@@ -1,7 +1,7 @@
 #page-back-button {
   position: fixed;
   z-index: 99;
-  bottom: 28px;
+  top: 84px;
   left: 20px;
   display: inline-flex;
   align-items: center;
@@ -46,7 +46,7 @@
 
 @media (max-width: 768px) {
   #page-back-button {
-    bottom: 18px;
+    top: 72px;
     left: 12px;
     width: 42px;
     padding: 0;
