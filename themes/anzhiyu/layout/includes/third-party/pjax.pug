@@ -21,13 +21,27 @@ script.
     scrollRestoration: false
   })
 
+  window.addEventListener('pagehide', function () {
+    const anMusicPageMeting = document.querySelector('#anMusic-page meting-js')
+    if (anMusicPageMeting && anMusicPageMeting.aplayer) {
+      anMusicPageMeting.aplayer.pause()
+    }
+  })
+
   document.addEventListener('pjax:send', function () {
     // removeEventListener scroll 
     anzhiyu.removeGlobalFnEvent('pjax')
     anzhiyu.removeGlobalFnEvent('themeChange')
 
     document.getElementById('rightside').classList.remove('rightside-show')
-    
+
+    // 离开音乐页时停止并销毁页面播放器，避免切页后音乐继续播放
+    const anMusicPageMeting = document.querySelector('#anMusic-page meting-js')
+    if (anMusicPageMeting && anMusicPageMeting.aplayer) {
+      anMusicPageMeting.aplayer.pause()
+      anMusicPageMeting.aplayer.destroy()
+    }
+
     if (window.aplayers) {
       for (let i = 0; i < window.aplayers.length; i++) {
         if (!window.aplayers[i].options.fixed) {
