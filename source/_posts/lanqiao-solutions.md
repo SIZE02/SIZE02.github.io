@@ -372,43 +372,71 @@ print(count)
 1. 不能从 a 枚举到 b 逐个判素（1 亿次必超时）；
 2. **偶数位的回文数（除 11）都能被 11 整除**，不可能是质数 → 只生成 1、3、5、7 位回文，外加 11；
 3. 生成方法：枚举「前半截」half，镜像拼成回文：`"13" → "131"`，`"123" → "12321"`，Python 里 `s + s[-2::-1]`；
-4. 每个候选试除到 √n 判断质数；最后排序输出。
+4. 每个候选试除到 √n 判断质数（`math.isqrt`，且跳过偶数因子）；最后统一排序输出。
 
-**代码**：
+**代码**（优化版，已验证）：
 
 ```python
+import math
+
 a, b = map(int, input().split())
 
 def is_prime(n):
     if n < 2:
         return False
-    i = 2
-    while i * i <= n:
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+    for i in range(3, math.isqrt(n) + 1, 2):
         if n % i == 0:
             return False
-        i += 1
     return True
 
 ans = []
 
-for half in range(1, 10000):
-    s = str(half)
-    p = int(s + s[-2::-1])      # 奇数位回文
-    if a <= p <= b and is_prime(p):
+# 1 位数里的质数只有 5、7（a ≥ 5）
+for p in [5, 7]:
+    if a <= p <= b:
         ans.append(p)
 
+# 唯一的偶数位回文质数
 if a <= 11 <= b:
     ans.append(11)
+
+# 3、5、7 位回文：枚举前半截，镜像拼接
+# s[-2::-1]：从倒数第二位开始向左倒序取，避开奇数位的中心字符
+for half in range(10, 10000):
+    s = str(half)
+    p = int(s + s[-2::-1])
+    if p > b:
+        break          # half 递增时 p 也递增，超过上限即可停
+    if p >= a and is_prime(p):
+        ans.append(p)
 
 for p in sorted(ans):
     print(p)
 ```
 
-**踩坑**：
+**本题的真实踩坑（本次对话）**：
 
 - 第一版写成枚举 a~b 逐个判素，`else` 还挂错了对象（`else` 跟着最近的 `if`，不是 `for`）——回文质数一个都没输出；
 - 判素数只除到 √n（`i * i <= n`），不要除到 n - 1；
 - `for ... else` 的含义：循环没被 `break` 打断才执行 `else`，判素数很常用。
+
+**通用避坑清单**（来自复盘整理，非本次全部亲历）：
+
+- `for...else` 的 `else` 必须与 `for` 对齐，与 `if` 对齐语义完全不同；
+- 边界必须用输入的 `a`、`b`，不要写死（如 `5 <= p <= 7`）；
+- `half` 从 `10` 开始才会生成 3 位回文（101…），从 `100` 开始会漏掉全部 3 位；
+- 用了 `math.isqrt` 记得 `import math`；
+- 分批生成（1 位、11、3~7 位）后顺序是乱的，最后必须 `sorted`；
+- `break` 条件写 `p > b`（超过上限才停），不能写 `p >= a`。
+
+**复盘（两行）**：
+
+- 考什么：用「生成回文」代替「枚举区间」+ 试除判素 + 偶数位回文必被 11 整除的特例；
+- 卡在哪：第一版想枚举 1 亿个数（必 TLE），且 `else` 挂错了对象。
 
 ---
 
