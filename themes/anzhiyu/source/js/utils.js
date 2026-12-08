@@ -731,7 +731,8 @@ const anzhiyu = {
     const navAplayer = document.querySelector("#nav-music meting-js")?.aplayer;
     if (navAplayer) {
       window.anzhiyu_musicHandoff = true;
-      this.applyMusicPlaybackState(navAplayer, state);
+      const applied = this.applyMusicPlaybackState(navAplayer, state);
+      if (!applied && state.playing) pageAplayer.play();
       setTimeout(() => {
         window.anzhiyu_musicHandoff = false;
       }, 5000);
@@ -746,7 +747,8 @@ const anzhiyu = {
     const state = this.getMusicPlaybackState(navAplayer);
     if (!pageAplayer || !state) return;
     navAplayer.pause();
-    this.applyMusicPlaybackState(pageAplayer, state);
+    const applied = this.applyMusicPlaybackState(pageAplayer, state);
+    if (!applied && state.playing) navAplayer.play();
   },
   // 音乐伸缩
   musicTelescopic: function () {
