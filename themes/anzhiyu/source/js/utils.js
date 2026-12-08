@@ -645,6 +645,12 @@ const anzhiyu = {
   },
   //切换音乐播放状态
   musicToggle: function (changePaly = true) {
+    const anMusicPageAplayer = document.querySelector("#anMusic-page meting-js")?.aplayer;
+    if (changePaly && anMusicPageAplayer && window.location.pathname.startsWith("/music/")) {
+      anMusicPageAplayer.toggle();
+      rm && rm.hideRightMenu();
+      return;
+    }
     if (!anzhiyu_musicFirst) {
       anzhiyu.musicBindEvent();
       anzhiyu_musicFirst = true;
@@ -829,11 +835,9 @@ const anzhiyu = {
           anzhiyu.changeMusicBg();
 
           // 暂停nav的音乐
-          if (
-            document.querySelector("#nav-music meting-js").aplayer &&
-            !document.querySelector("#nav-music meting-js").aplayer.audio.paused
-          ) {
-            anzhiyu.musicToggle();
+          const navAplayer = document.querySelector("#nav-music meting-js").aplayer;
+          if (navAplayer && !navAplayer.audio.paused) {
+            navAplayer.pause();
           }
         }
       }, 100);
@@ -879,6 +883,19 @@ const anzhiyu = {
     const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
     //初始化音量
     metingAplayer.volume(0.8, true);
+
+    // 音乐页播放时暂停左下角全局播放器，避免两个播放器同时出声
+    metingAplayer.on("play", function () {
+      const navAplayer = document.querySelector("#nav-music meting-js")?.aplayer;
+      if (navAplayer && !navAplayer.audio.paused) {
+        navAplayer.pause();
+      }
+    });
+    const navAplayer = document.querySelector("#nav-music meting-js")?.aplayer;
+    if (navAplayer && !navAplayer.audio.paused) {
+      navAplayer.pause();
+    }
+
     metingAplayer.on("loadeddata", function () {
       anzhiyu.changeMusicBg();
     });

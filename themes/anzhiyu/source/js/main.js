@@ -1496,7 +1496,8 @@ document.addEventListener("DOMContentLoaded", function () {
         clearInterval(timer);
         let msgPlay = '<i class="anzhiyufont anzhiyu-icon-play"></i><span>播放音乐</span>';
         let msgPause = '<i class="anzhiyufont anzhiyu-icon-pause"></i><span>暂停音乐</span>';
-        navMusicEl.querySelector("#nav-music meting-js").aplayer.on("pause", function () {
+        const navAplayer = navMusicEl.querySelector("#nav-music meting-js").aplayer;
+        navAplayer.on("pause", function () {
           navMusicEl.classList.remove("playing");
           document.getElementById("menu-music-toggle").innerHTML = msgPlay;
           document.getElementById("nav-music-hoverTips").innerHTML = "音乐已暂停";
@@ -1504,7 +1505,12 @@ document.addEventListener("DOMContentLoaded", function () {
           anzhiyu_musicPlaying = false;
           navMusicEl.classList.remove("stretch");
         });
-        navMusicEl.querySelector("#nav-music meting-js").aplayer.on("play", function () {
+        navAplayer.on("play", function () {
+          // 音乐页只允许页面播放器出声，隐藏的全局播放器不允许启动
+          if (window.location.pathname.startsWith("/music/")) {
+            navAplayer.pause();
+            return;
+          }
           navMusicEl.classList.add("playing");
           document.getElementById("menu-music-toggle").innerHTML = msgPause;
           document.querySelector("#consoleMusic").classList.add("on");
