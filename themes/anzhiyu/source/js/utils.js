@@ -845,16 +845,16 @@ const anzhiyu = {
       return;
     }
     const urlParams = new URLSearchParams(window.location.search);
-    const userId = "8152976493";
-    const userServer = "netease";
+    const pageMusic = GLOBAL_CONFIG.music_page || {};
+    const userId = pageMusic.id || "8152976493";
+    const userServer = pageMusic.server || "netease";
+    const userType = pageMusic.type || "playlist";
     const anMusicPageMeting = document.getElementById("anMusic-page-meting");
-    if (urlParams.get("id") && urlParams.get("server")) {
-      const id = urlParams.get("id");
-      const server = urlParams.get("server");
-      anMusicPageMeting.innerHTML = `<meting-js id="${id}" server=${server} type="playlist" type="playlist" mutex="true" preload="auto" theme="var(--anzhiyu-main)" order="list" list-max-height="calc(100vh - 169px)!important"></meting-js>`;
-    } else {
-      anMusicPageMeting.innerHTML = `<meting-js id="${userId}" server="${userServer}" type="playlist" mutex="true" preload="auto" theme="var(--anzhiyu-main)" order="list" list-max-height="calc(100vh - 169px)!important"></meting-js>`;
-    }
+    if (!anMusicPageMeting) return;
+    const id = urlParams.get("id") || userId;
+    const server = urlParams.get("server") || userServer;
+    const type = urlParams.get("type") || userType;
+    anMusicPageMeting.innerHTML = `<meting-js id="${id}" server="${server}" type="${type}" mutex="true" preload="auto" theme="var(--anzhiyu-main)" order="list" list-max-height="calc(100vh - 169px)!important"></meting-js>`;
     anzhiyu.changeMusicBg(false);
   },
   //隐藏今日推荐
